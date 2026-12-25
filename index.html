@@ -21,85 +21,113 @@
     * { box-sizing: border-box; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top left, #172554 0%, var(--bg) 48%);
+      background: radial-gradient(circle at top left, #172554 0%, var(--bg) 50%);
       color: var(--text);
-      padding: 24px 16px 48px;
+      padding: 28px 16px 60px;
     }
-    .wrap { max-width: 1180px; margin: 0 auto; }
-    .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
-      gap: 16px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
-    }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-size: 12px; font-weight: 600; color: var(--indigo);
-      background: rgba(129, 140, 248, 0.14); border: 1px solid rgba(129, 140, 248, 0.35);
-      padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
-    }
-    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
-    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 720px; }
-    .btn {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
-    }
-    .btn:hover { border-color: var(--accent); }
+    .wrap { max-width: 960px; margin: 0 auto; }
 
-    .banner {
+    /* Header */
+    .hero { text-align: center; margin-bottom: 28px; }
+    .eyebrow {
+      display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--indigo);
+      background: rgba(129, 140, 248, 0.14); border: 1px solid rgba(129, 140, 248, 0.35);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { margin: 0; font-size: 30px; letter-spacing: -0.02em; }
+    .subtitle { margin: 10px auto 0; color: var(--muted); font-size: 15px; max-width: 640px; line-height: 1.5; }
+
+    /* Step Containers */
+    .step {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 22px; margin-bottom: 16px;
+    }
+    .step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .step-num {
+      width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #061224;
+      font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .step-desc { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+
+    /* Step 1: Strategy Cards */
+    .strat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 720px) { .strat-grid { grid-template-columns: 1fr; } }
+    .strat-card {
+      background: var(--bg); border: 2px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; cursor: pointer; text-align: left; color: var(--text);
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .strat-card:hover { border-color: #475569; transform: translateY(-1px); }
+    .strat-card.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+    .strat-name { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+    .strat-tag { font-size: 11.5px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+    .strat-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    /* Step 2: Sliders */
+    .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 720px) { .slider-grid { grid-template-columns: 1fr; } }
+    .slider-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .slider-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .slider-val { color: var(--accent); font-weight: 800; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .slider-help { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+
+    /* Step 3: Verdict + KPIs */
+    .verdict-box {
+      border-radius: 12px; padding: 16px 18px; margin-bottom: 16px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 13px 16px; border-radius: 12px; margin-bottom: 18px; font-size: 13.5px;
       border: 1px solid rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12);
     }
-    .banner.warn { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); }
-    .banner.fail { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.14); }
-
-    .controls-bar {
-      display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; margin-bottom: 18px;
+    .verdict-box.warn { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.12); }
+    .verdict-box.fail { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.14); }
+    .verdict-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; opacity: 0.85; }
+    .verdict-text { font-size: 15px; font-weight: 700; margin-top: 3px; }
+    .verdict-action {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.18);
     }
-    @media (max-width: 900px) { .controls-bar { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
-      margin-bottom: 16px;
-    }
-    .card h2 { margin: 0 0 4px; font-size: 14.5px; }
-    .card-desc { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
 
-    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .chip.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: #e0f2fe; }
-
-    .slider-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
-    .slider-val { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
-    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
-
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-    @media (max-width: 750px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
-    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .kpi-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .kpi-num { font-size: 22px; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+    .kpi-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kpi-num { font-size: 24px; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(15, 23, 42, 0.6); }
-    tr:hover td { background: rgba(56, 189, 248, 0.04); }
-    .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    .actions-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
-    .b-pass { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
-    .b-reg { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
-    .b-route { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
-    .b-flag { background: rgba(129, 140, 248, 0.16); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.35); }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #061224; border-color: var(--accent); }
 
-    .footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 800px) { .footer-grid { grid-template-columns: 1fr; } }
-    .note {
-      background: var(--bg); border-left: 3px solid var(--accent); border-radius: 8px;
-      padding: 12px 14px; font-size: 12.5px; line-height: 1.5; color: #cbd5e1;
+    /* Progressive Disclosure Table */
+    .details-panel { display: none; margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+    .details-panel.open { display: block; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-pass { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .b-reg { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .b-route { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; }
+    .b-flag { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; }
+
+    /* Triad Footer */
+    .triad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px;
+      font-size: 12.5px; color: var(--muted);
     }
+    @media (max-width: 720px) { .triad { grid-template-columns: 1fr; } }
+    .triad-item {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    }
+    .triad-item strong { color: var(--text); display: block; margin-bottom: 3px; }
     .toast {
       position: fixed; bottom: 20px; right: 20px; background: var(--green); color: #052e16;
       font-weight: 700; font-size: 13px; padding: 10px 14px; border-radius: 10px; display: none;
@@ -108,141 +136,169 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="topbar">
-      <div>
-        <div class="eyebrow">EvalGate · Portfolio Triad #3</div>
-        <h1>Agent Regression &amp; Routing Eval Harness</h1>
-        <p class="subtitle">Prove that your routed, lower-cost AI setup from <strong>TokenomicsLab</strong> preserves accuracy and schema reliability before <strong>PauseButton</strong> approves production rollout.</p>
+    <div class="hero">
+      <div class="eyebrow">EvalGate · AI Quality Gate</div>
+      <h1>Before you switch to a cheaper model, prove it didn’t break.</h1>
+      <p class="subtitle">Follow the 3 steps below to test a routing strategy against 12 real enterprise tasks and see if it passes your quality gate.</p>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">1</div>
+        <div>
+          <h2 class="step-title">Choose a routing strategy to test</h2>
+          <p class="step-desc">We compare your pick against an “All Flagship” baseline that scores 100%.</p>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" id="filterBtn">Filter: All Cases (12)</button>
-        <button class="btn" id="exportBtn">Export Eval Receipt (JSON)</button>
+      <div class="strat-grid" id="stratGrid">
+        <button class="strat-card" data-strat="flagship">
+          <div class="strat-name">All Flagship</div>
+          <div class="strat-tag">Safest · Highest Cost</div>
+          <div class="strat-desc">Every task goes to the smartest model. Zero regressions, zero cost savings.</div>
+        </button>
+        <button class="strat-card active" data-strat="balanced">
+          <div class="strat-name">Confidence-Gated</div>
+          <div class="strat-tag">Recommended · Balanced</div>
+          <div class="strat-desc">Easy tasks → Budget model. Medium → Mid-tier. High-stakes → Flagship.</div>
+        </button>
+        <button class="strat-card" data-strat="aggressive">
+          <div class="strat-name">Aggressive Budget</div>
+          <div class="strat-tag">Cheapest · High Risk</div>
+          <div class="strat-desc">Sends everything to the cheapest model. Watch where hard tasks break.</div>
+        </button>
       </div>
     </div>
 
-    <div class="banner" id="gateBanner">
-      <span id="gateMsg">Evaluating routing policy against golden dataset…</span>
-      <strong id="gateVerdict">—</strong>
+    <!-- STEP 2 -->
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">2</div>
+        <div>
+          <h2 class="step-title">Set your safety rules</h2>
+          <p class="step-desc">How strict should the launch gate be before allowing a rollout?</p>
+        </div>
+      </div>
+      <div class="slider-grid">
+        <div class="slider-box">
+          <div class="slider-top">
+            <span>Minimum accuracy required</span>
+            <span class="slider-val" id="minAccLbl">90%</span>
+          </div>
+          <input type="range" id="minAcc" min="70" max="100" step="2" value="90" />
+          <div class="slider-help">Block rollout if accuracy falls below this score.</div>
+        </div>
+        <div class="slider-box">
+          <div class="slider-top">
+            <span>Max allowed regressions</span>
+            <span class="slider-val" id="maxRegLbl">1 case</span>
+          </div>
+          <input type="range" id="maxReg" min="0" max="4" step="1" value="1" />
+          <div class="slider-help">How many tasks may fail compared to Flagship.</div>
+        </div>
+      </div>
     </div>
 
-    <div class="controls-bar">
-      <div class="card" style="margin-bottom:0">
-        <h2>1. Candidate Routing Strategy</h2>
-        <p class="card-desc">Compare a flagship baseline against a routed candidate.</p>
-        <div class="chip-row" id="strategyRow">
-          <button class="chip" data-strat="flagship">All Flagship</button>
-          <button class="chip active" data-strat="balanced">Confidence-Gated</button>
-          <button class="chip" data-strat="aggressive">Aggressive Budget</button>
+    <!-- STEP 3 -->
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">3</div>
+        <div>
+          <h2 class="step-title">Review the go / no-go verdict</h2>
+          <p class="step-desc">Live result from running your 12-case golden dataset against your rules.</p>
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:0">
-        <h2>2. Min Accuracy Gate</h2>
-        <p class="card-desc">Block rollout if candidate drops below threshold.</p>
-        <div class="slider-top"><span>Pass Threshold</span><span class="slider-val" id="minAccLbl">90%</span></div>
-        <input type="range" id="minAcc" min="70" max="100" step="2" value="90" />
+      <div class="verdict-box" id="verdictBox">
+        <div>
+          <div class="verdict-label" id="verdictTag">Gate Verdict</div>
+          <div class="verdict-text" id="verdictText">—</div>
+        </div>
+        <div class="verdict-action" id="verdictAction">—</div>
       </div>
 
-      <div class="card" style="margin-bottom:0">
-        <h2>3. Max Regression Tolerance</h2>
-        <p class="card-desc">Allowed case regressions vs. flagship baseline.</p>
-        <div class="slider-top"><span>Max Allowed Failures</span><span class="slider-val" id="maxRegLbl">1 case</span></div>
-        <input type="range" id="maxReg" min="0" max="4" step="1" value="1" />
-      </div>
-    </div>
-
-    <div class="kpis">
-      <div class="kpi">
-        <div class="kpi-lbl">Golden Set Accuracy</div>
-        <div class="kpi-num" id="kpiAcc" style="color:var(--green)">—</div>
-        <div class="kpi-sub" id="kpiDelta">— vs. Flagship baseline</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-lbl">Schema / Format Pass</div>
-        <div class="kpi-num" id="kpiSchema">—</div>
-        <div class="kpi-sub">Valid JSON / policy adherence</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-lbl">Cost / 1K Eval Runs</div>
-        <div class="kpi-num" id="kpiCost" style="color:var(--accent)">—</div>
-        <div class="kpi-sub" id="kpiSavings">— vs. Flagship</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-lbl">Avg Latency (p50)</div>
-        <div class="kpi-num" id="kpiLat">—</div>
-        <div class="kpi-sub">End-to-end response time</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Golden Dataset Trace (12 Representative Enterprise Cases)</h2>
-      <p class="card-desc">Inspect exactly where budget routing passes cleanly vs. where hard edge cases require escalation to a flagship tier.</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Task / Test Case</th>
-              <th>Complexity</th>
-              <th>Assigned Model</th>
-              <th>Baseline</th>
-              <th>Candidate</th>
-              <th>Schema</th>
-              <th>Latency</th>
-              <th>Cost / 1K</th>
-            </tr>
-          </thead>
-          <tbody id="evalBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="footer-grid">
-      <div class="card" style="margin-bottom:0">
-        <h2>Why This Matters for AI PMs</h2>
-        <div class="note">
-          <strong>Cost optimization without evals is just guesswork.</strong> Switching from Flagship to a Budget tier only saves money if the <em>cost per correct answer</em> drops without hurting high-stakes intents (refund policy exceptions, PII redaction, multi-hop escalation).
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-lbl">Accuracy</div>
+          <div class="kpi-num" id="kpiAcc">—</div>
+          <div class="kpi-sub" id="kpiReg">— regressions</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Cost / 1K Runs</div>
+          <div class="kpi-num" id="kpiCost" style="color:var(--accent)">—</div>
+          <div class="kpi-sub" id="kpiSave">— vs. Flagship</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Valid Format</div>
+          <div class="kpi-num" id="kpiSchema">—</div>
+          <div class="kpi-sub">JSON &amp; schema check</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Avg Speed</div>
+          <div class="kpi-num" id="kpiLat">—</div>
+          <div class="kpi-sub">p50 latency</div>
         </div>
       </div>
-      <div class="card" style="margin-bottom:0">
-        <h2>How It Connects Your Portfolio Triad</h2>
-        <div class="note" style="border-left-color:var(--green)">
-          <strong>1. TokenomicsLab Org:</strong> Models the savings.<br />
-          <strong>2. EvalGate (this app):</strong> Verifies quality &amp; schema didn’t regress.<br />
-          <strong>3. PauseButton:</strong> Enforces Green/Yellow/Red rollout gates with JSON receipts.
+
+      <div class="actions-row">
+        <button class="btn" id="toggleDetailsBtn">Inspect all 12 test cases ▾</button>
+        <button class="btn btn-primary" id="exportBtn">Copy Eval Receipt (JSON)</button>
+      </div>
+
+      <div class="details-panel" id="detailsPanel">
+        <div class="actions-row" style="margin-bottom:6px">
+          <span style="font-size:12.5px;color:var(--muted)" id="tableSummary">Showing all 12 enterprise test cases.</span>
+          <button class="btn" id="filterBtn">Show Regressions Only</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Task</th>
+                <th>Model Used</th>
+                <th>Result</th>
+                <th>Format</th>
+                <th>Speed</th>
+                <th>Cost / 1K</th>
+              </tr>
+            </thead>
+            <tbody id="evalBody"></tbody>
+          </table>
         </div>
       </div>
+    </div>
+
+    <div class="triad">
+      <div class="triad-item"><strong>1. TokenomicsLab Org</strong>Models cost savings before launch.</div>
+      <div class="triad-item"><strong>2. EvalGate (You are here)</strong>Proves quality didn’t regress.</div>
+      <div class="triad-item"><strong>3. PauseButton</strong>Enforces rollout approval receipts.</div>
     </div>
   </div>
   <div class="toast" id="toast">Eval receipt JSON copied to clipboard</div>
 
   <script>
-    // 12 representative enterprise golden-set cases
     const CASES = [
-      { id: "EG-01", task: "Classify billing vs. tech support intent", complexity: "Low",    flagOk: true,  bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.42, cost: 0.18 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.42, cost: 0.18 } },
-      { id: "EG-02", task: "Summarize 3-turn chat for CRM note",       complexity: "Low",    flagOk: true,  bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.51, cost: 0.22 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.51, cost: 0.22 } },
-      { id: "EG-03", task: "Extract order ID & date to JSON",          complexity: "Low",    flagOk: true,  bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.39, cost: 0.16 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.39, cost: 0.16 } },
-      { id: "EG-04", task: "Detect PII in uploaded customer message",  complexity: "Medium", flagOk: true,  bal: { tier: "Mid-Tier", ok: true,  schema: true,  lat: 0.78, cost: 1.10 }, agg: { tier: "Budget", ok: false, schema: true,  lat: 0.48, cost: 0.24 } },
-      { id: "EG-05", task: "Route refund dispute above $500",          complexity: "High",   flagOk: true,  bal: { tier: "Flagship", ok: true,  schema: true,  lat: 1.65, cost: 4.80 }, agg: { tier: "Budget", ok: false, schema: false, lat: 0.52, cost: 0.25 } },
-      { id: "EG-06", task: "Draft FAQ answer from pinned SOP snippet", complexity: "Low",    flagOk: true,  bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.46, cost: 0.20 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.46, cost: 0.20 } },
-      { id: "EG-07", task: "Flag renewal churn risk from usage drop",  complexity: "Medium", flagOk: true,  bal: { tier: "Mid-Tier", ok: true,  schema: true,  lat: 0.84, cost: 1.25 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.49, cost: 0.23 } },
-      { id: "EG-08", task: "Multi-hop SLA credit policy exception",    complexity: "High",   flagOk: true,  bal: { tier: "Flagship", ok: true,  schema: true,  lat: 1.82, cost: 5.10 }, agg: { tier: "Budget", ok: false, schema: true,  lat: 0.55, cost: 0.26 } },
-      { id: "EG-09", task: "Tag product feedback theme (5 labels)",    complexity: "Low",    flagOk: true,  bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.41, cost: 0.17 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.41, cost: 0.17 } },
-      { id: "EG-10", task: "Cite exact policy clause for escalation",  complexity: "Medium", flagOk: true,  bal: { tier: "Mid-Tier", ok: false, schema: true,  lat: 0.91, cost: 1.32 }, agg: { tier: "Budget", ok: false, schema: false, lat: 0.50, cost: 0.24 } },
-      { id: "EG-11", task: "Translate greeting & keep placeholders",   complexity: "Low",    flagOk: true,  bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.44, cost: 0.19 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.44, cost: 0.19 } },
-      { id: "EG-12", task: "Verify structured JSON action payload",    complexity: "Medium", flagOk: true,  bal: { tier: "Mid-Tier", ok: true,  schema: true,  lat: 0.76, cost: 1.05 }, agg: { tier: "Budget", ok: true,  schema: false, lat: 0.45, cost: 0.21 } }
+      { id: "EG-01", task: "Classify billing vs. tech support intent", flagOk: true, bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.42, cost: 0.18 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.42, cost: 0.18 } },
+      { id: "EG-02", task: "Summarize 3-turn chat for CRM note",       flagOk: true, bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.51, cost: 0.22 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.51, cost: 0.22 } },
+      { id: "EG-03", task: "Extract order ID & date to JSON",          flagOk: true, bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.39, cost: 0.16 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.39, cost: 0.16 } },
+      { id: "EG-04", task: "Detect PII in uploaded customer message",  flagOk: true, bal: { tier: "Mid-Tier", ok: true,  schema: true,  lat: 0.78, cost: 1.10 }, agg: { tier: "Budget", ok: false, schema: true,  lat: 0.48, cost: 0.24 } },
+      { id: "EG-05", task: "Route refund dispute above $500",          flagOk: true, bal: { tier: "Flagship", ok: true,  schema: true,  lat: 1.65, cost: 4.80 }, agg: { tier: "Budget", ok: false, schema: false, lat: 0.52, cost: 0.25 } },
+      { id: "EG-06", task: "Draft FAQ answer from pinned SOP snippet", flagOk: true, bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.46, cost: 0.20 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.46, cost: 0.20 } },
+      { id: "EG-07", task: "Flag renewal churn risk from usage drop",  flagOk: true, bal: { tier: "Mid-Tier", ok: true,  schema: true,  lat: 0.84, cost: 1.25 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.49, cost: 0.23 } },
+      { id: "EG-08", task: "Multi-hop SLA credit policy exception",    flagOk: true, bal: { tier: "Flagship", ok: true,  schema: true,  lat: 1.82, cost: 5.10 }, agg: { tier: "Budget", ok: false, schema: true,  lat: 0.55, cost: 0.26 } },
+      { id: "EG-09", task: "Tag product feedback theme (5 labels)",    flagOk: true, bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.41, cost: 0.17 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.41, cost: 0.17 } },
+      { id: "EG-10", task: "Cite exact policy clause for escalation",  flagOk: true, bal: { tier: "Mid-Tier", ok: false, schema: true,  lat: 0.91, cost: 1.32 }, agg: { tier: "Budget", ok: false, schema: false, lat: 0.50, cost: 0.24 } },
+      { id: "EG-11", task: "Translate greeting & keep placeholders",   flagOk: true, bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.44, cost: 0.19 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.44, cost: 0.19 } },
+      { id: "EG-12", task: "Verify structured JSON action payload",    flagOk: true, bal: { tier: "Mid-Tier", ok: true,  schema: true,  lat: 0.76, cost: 1.05 }, agg: { tier: "Budget", ok: true,  schema: false, lat: 0.45, cost: 0.21 } }
     ];
 
-    const FLAG_AVG_COST = 4.60;
-    const FLAG_AVG_LAT = 1.68;
+    const FLAG_COST = 4.60, FLAG_LAT = 1.68;
+    let strat = "balanced", onlyReg = false, detailsOpen = false;
 
-    let strat = "balanced";
-    let onlyRegressions = false;
-
-    function getCandidate(c) {
-      if (strat === "flagship") return { tier: "Flagship", ok: c.flagOk, schema: true, lat: FLAG_AVG_LAT, cost: FLAG_AVG_COST };
-      if (strat === "balanced") return c.bal;
-      return c.agg;
+    function candFor(c) {
+      if (strat === "flagship") return { tier: "Flagship", ok: c.flagOk, schema: true, lat: FLAG_LAT, cost: FLAG_COST };
+      return strat === "balanced" ? c.bal : c.agg;
     }
 
     function render() {
@@ -251,99 +307,94 @@
       document.getElementById("minAccLbl").textContent = minAcc + "%";
       document.getElementById("maxRegLbl").textContent = maxReg + (maxReg === 1 ? " case" : " cases");
 
-      let okCount = 0, schemaCount = 0, regCount = 0, totalCost = 0, totalLat = 0;
+      let ok = 0, schema = 0, reg = 0, cost = 0, lat = 0;
       const rows = [];
 
       CASES.forEach(c => {
-        const cand = getCandidate(c);
-        const regressed = c.flagOk && !cand.ok;
-        if (cand.ok) okCount++;
-        if (cand.schema) schemaCount++;
-        if (regressed) regCount++;
-        totalCost += cand.cost;
-        totalLat += cand.lat;
-
-        if (onlyRegressions && !regressed && cand.schema) return;
-        const tierBadge = cand.tier === "Flagship" ? "b-flag" : "b-route";
+        const d = candFor(c);
+        const isReg = c.flagOk && !d.ok;
+        if (d.ok) ok++;
+        if (d.schema) schema++;
+        if (isReg) reg++;
+        cost += d.cost;
+        lat += d.lat;
+        if (onlyReg && !isReg && d.schema) return;
         rows.push(`
           <tr>
             <td><strong>${c.id}</strong></td>
             <td>${c.task}</td>
-            <td>${c.complexity}</td>
-            <td><span class="badge ${tierBadge}">${cand.tier}</span></td>
-            <td><span class="badge b-pass">PASS</span></td>
-            <td><span class="badge ${cand.ok ? 'b-pass' : 'b-reg'}">${cand.ok ? 'PASS' : 'REGRESSED'}</span></td>
-            <td><span class="badge ${cand.schema ? 'b-pass' : 'b-reg'}">${cand.schema ? 'VALID' : 'INVALID'}</span></td>
-            <td>${cand.lat.toFixed(2)}s</td>
-            <td>$${cand.cost.toFixed(2)}</td>
+            <td><span class="badge ${d.tier === 'Flagship' ? 'b-flag' : 'b-route'}">${d.tier}</span></td>
+            <td><span class="badge ${d.ok ? 'b-pass' : 'b-reg'}">${d.ok ? 'PASS' : 'FAILED'}</span></td>
+            <td><span class="badge ${d.schema ? 'b-pass' : 'b-reg'}">${d.schema ? 'VALID' : 'BROKEN'}</span></td>
+            <td>${d.lat.toFixed(2)}s</td>
+            <td>$${d.cost.toFixed(2)}</td>
           </tr>
         `);
       });
 
       document.getElementById("evalBody").innerHTML = rows.length
         ? rows.join("")
-        : `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px;">No regressions found under this routing policy.</td></tr>`;
+        : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px">No failures found under this strategy.</td></tr>`;
 
-      const accPct = Math.round((okCount / CASES.length) * 100);
-      const schemaPct = Math.round((schemaCount / CASES.length) * 100);
-      const avgCost = totalCost / CASES.length;
-      const avgLat = totalLat / CASES.length;
-      const savedPct = Math.round(((FLAG_AVG_COST - avgCost) / FLAG_AVG_COST) * 100);
+      const accPct = Math.round((ok / CASES.length) * 100);
+      const schemaPct = Math.round((schema / CASES.length) * 100);
+      const avgCost = cost / CASES.length;
+      const avgLat = lat / CASES.length;
+      const savePct = Math.round(((FLAG_COST - avgCost) / FLAG_COST) * 100);
 
       document.getElementById("kpiAcc").textContent = accPct + "%";
       document.getElementById("kpiAcc").style.color = accPct >= minAcc ? "var(--green)" : "var(--red)";
-      document.getElementById("kpiDelta").textContent = `${regCount} regression${regCount === 1 ? '' : 's'} vs. Flagship`;
-      document.getElementById("kpiSchema").textContent = schemaPct + "%";
+      document.getElementById("kpiReg").textContent = `${reg} regression${reg === 1 ? "" : "s"}`;
       document.getElementById("kpiCost").textContent = "$" + avgCost.toFixed(2);
-      document.getElementById("kpiSavings").textContent = `${savedPct >= 0 ? savedPct + '% cheaper' : 'Baseline cost'} vs. Flagship`;
+      document.getElementById("kpiSave").textContent = savePct > 0 ? `${savePct}% cheaper` : "Baseline cost";
+      document.getElementById("kpiSchema").textContent = schemaPct + "%";
       document.getElementById("kpiLat").textContent = avgLat.toFixed(2) + "s";
 
-      const banner = document.getElementById("gateBanner");
-      const msg = document.getElementById("gateMsg");
-      const verdict = document.getElementById("gateVerdict");
-      banner.className = "banner";
+      const box = document.getElementById("verdictBox");
+      const tag = document.getElementById("verdictTag");
+      const txt = document.getElementById("verdictText");
+      const act = document.getElementById("verdictAction");
+      box.className = "verdict-box";
 
-      if (accPct >= minAcc && regCount <= maxReg && schemaPct === 100) {
-        msg.textContent = `GREEN — Candidate meets accuracy (${accPct}% ≥ ${minAcc}%), regression cap (${regCount} ≤ ${maxReg}), and 100% schema adherence.`;
-        verdict.textContent = "AUTO-PASS TO PAUSEBUTTON";
-      } else if (accPct >= minAcc - 8 && regCount <= maxReg + 1) {
-        banner.classList.add("warn");
-        msg.textContent = `YELLOW — Borderline drift detected (${accPct}% accuracy, ${regCount} regressions, ${schemaPct}% valid schema).`;
-        verdict.textContent = "ESCALATE TO HUMAN REVIEW";
+      if (accPct >= minAcc && reg <= maxReg && schemaPct === 100) {
+        tag.textContent = "GREEN — PASS";
+        txt.textContent = `Safe to move forward (${accPct}% accuracy, ${reg} regression${reg === 1 ? "" : "s"}).`;
+        act.textContent = "Send to PauseButton";
+      } else if (accPct >= minAcc - 8 && reg <= maxReg + 1) {
+        box.classList.add("warn");
+        tag.textContent = "YELLOW — REVIEW";
+        txt.textContent = `Borderline drift (${accPct}% accuracy, ${reg} regression${reg === 1 ? "" : "s"}, ${schemaPct}% valid format).`;
+        act.textContent = "Human review needed";
       } else {
-        banner.classList.add("fail");
-        msg.textContent = `RED — Quality gate blocked (${accPct}% accuracy vs. ${minAcc}% target; ${regCount} regressions, ${schemaPct}% valid schema).`;
-        verdict.textContent = "BLOCK ROUTING ROLLOUT";
+        box.classList.add("fail");
+        tag.textContent = "RED — BLOCKED";
+        txt.textContent = `Too many failures (${accPct}% vs. ${minAcc}% target, ${reg} regressions).`;
+        act.textContent = "Block rollout";
       }
 
-      window.__EVAL_RECEIPT__ = {
-        timestamp: new Date().toISOString(),
-        strategy: strat,
-        golden_set_size: CASES.length,
-        accuracy_pct: accPct,
-        regressions: regCount,
-        schema_pass_pct: schemaPct,
-        avg_cost_per_1k_usd: +avgCost.toFixed(2),
-        savings_vs_flagship_pct: savedPct,
-        gate_verdict: verdict.textContent
-      };
+      window.__RECEIPT__ = { strategy: strat, accuracy_pct: accPct, regressions: reg, schema_pass_pct: schemaPct, cost_per_1k: +avgCost.toFixed(2), verdict: tag.textContent };
     }
 
-    document.querySelectorAll("#strategyRow .chip").forEach(btn => btn.addEventListener("click", () => {
-      document.querySelectorAll("#strategyRow .chip").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".strat-card").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".strat-card").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       strat = btn.dataset.strat;
       render();
     }));
     document.getElementById("minAcc").addEventListener("input", render);
     document.getElementById("maxReg").addEventListener("input", render);
+    document.getElementById("toggleDetailsBtn").addEventListener("click", (e) => {
+      detailsOpen = !detailsOpen;
+      document.getElementById("detailsPanel").classList.toggle("open", detailsOpen);
+      e.target.textContent = detailsOpen ? "Hide 12 test cases ▴" : "Inspect all 12 test cases ▾";
+    });
     document.getElementById("filterBtn").addEventListener("click", (e) => {
-      onlyRegressions = !onlyRegressions;
-      e.target.textContent = onlyRegressions ? "Filter: Regressions Only" : "Filter: All Cases (12)";
+      onlyReg = !onlyReg;
+      e.target.textContent = onlyReg ? "Show All 12 Cases" : "Show Regressions Only";
       render();
     });
     document.getElementById("exportBtn").addEventListener("click", () => {
-      navigator.clipboard?.writeText(JSON.stringify(window.__EVAL_RECEIPT__, null, 2));
+      navigator.clipboard?.writeText(JSON.stringify(window.__RECEIPT__, null, 2));
       const t = document.getElementById("toast");
       t.style.display = "block";
       setTimeout(() => t.style.display = "none", 2000);
