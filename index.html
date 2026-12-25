@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EvalGate — Agent Regression & Routing Eval Harness</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111a2e;
+      --panel-2: #17233d;
+      --border: #263654;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --indigo: #818cf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top left, #172554 0%, var(--bg) 48%);
+      color: var(--text);
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+      gap: 16px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; color: var(--indigo);
+      background: rgba(129, 140, 248, 0.14); border: 1px solid rgba(129, 140, 248, 0.35);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 720px; }
+    .btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+
+    .banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 13px 16px; border-radius: 12px; margin-bottom: 18px; font-size: 13.5px;
+      border: 1px solid rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12);
+    }
+    .banner.warn { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); }
+    .banner.fail { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.14); }
+
+    .controls-bar {
+      display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; margin-bottom: 18px;
+    }
+    @media (max-width: 900px) { .controls-bar { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 4px; font-size: 14.5px; }
+    .card-desc { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: #e0f2fe; }
+
+    .slider-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
+    .slider-val { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 750px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi-num { font-size: 22px; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(15, 23, 42, 0.6); }
+    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .b-pass { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .b-reg { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .b-route { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .b-flag { background: rgba(129, 140, 248, 0.16); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.35); }
+
+    .footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 800px) { .footer-grid { grid-template-columns: 1fr; } }
+    .note {
+      background: var(--bg); border-left: 3px solid var(--accent); border-radius: 8px;
+      padding: 12px 14px; font-size: 12.5px; line-height: 1.5; color: #cbd5e1;
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--green); color: #052e16;
+      font-weight: 700; font-size: 13px; padding: 10px 14px; border-radius: 10px; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">EvalGate · Portfolio Triad #3</div>
+        <h1>Agent Regression &amp; Routing Eval Harness</h1>
+        <p class="subtitle">Prove that your routed, lower-cost AI setup from <strong>TokenomicsLab</strong> preserves accuracy and schema reliability before <strong>PauseButton</strong> approves production rollout.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="filterBtn">Filter: All Cases (12)</button>
+        <button class="btn" id="exportBtn">Export Eval Receipt (JSON)</button>
+      </div>
+    </div>
+
+    <div class="banner" id="gateBanner">
+      <span id="gateMsg">Evaluating routing policy against golden dataset…</span>
+      <strong id="gateVerdict">—</strong>
+    </div>
+
+    <div class="controls-bar">
+      <div class="card" style="margin-bottom:0">
+        <h2>1. Candidate Routing Strategy</h2>
+        <p class="card-desc">Compare a flagship baseline against a routed candidate.</p>
+        <div class="chip-row" id="strategyRow">
+          <button class="chip" data-strat="flagship">All Flagship</button>
+          <button class="chip active" data-strat="balanced">Confidence-Gated</button>
+          <button class="chip" data-strat="aggressive">Aggressive Budget</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <h2>2. Min Accuracy Gate</h2>
+        <p class="card-desc">Block rollout if candidate drops below threshold.</p>
+        <div class="slider-top"><span>Pass Threshold</span><span class="slider-val" id="minAccLbl">90%</span></div>
+        <input type="range" id="minAcc" min="70" max="100" step="2" value="90" />
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <h2>3. Max Regression Tolerance</h2>
+        <p class="card-desc">Allowed case regressions vs. flagship baseline.</p>
+        <div class="slider-top"><span>Max Allowed Failures</span><span class="slider-val" id="maxRegLbl">1 case</span></div>
+        <input type="range" id="maxReg" min="0" max="4" step="1" value="1" />
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-lbl">Golden Set Accuracy</div>
+        <div class="kpi-num" id="kpiAcc" style="color:var(--green)">—</div>
+        <div class="kpi-sub" id="kpiDelta">— vs. Flagship baseline</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Schema / Format Pass</div>
+        <div class="kpi-num" id="kpiSchema">—</div>
+        <div class="kpi-sub">Valid JSON / policy adherence</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Cost / 1K Eval Runs</div>
+        <div class="kpi-num" id="kpiCost" style="color:var(--accent)">—</div>
+        <div class="kpi-sub" id="kpiSavings">— vs. Flagship</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Avg Latency (p50)</div>
+        <div class="kpi-num" id="kpiLat">—</div>
+        <div class="kpi-sub">End-to-end response time</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Golden Dataset Trace (12 Representative Enterprise Cases)</h2>
+      <p class="card-desc">Inspect exactly where budget routing passes cleanly vs. where hard edge cases require escalation to a flagship tier.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Task / Test Case</th>
+              <th>Complexity</th>
+              <th>Assigned Model</th>
+              <th>Baseline</th>
+              <th>Candidate</th>
+              <th>Schema</th>
+              <th>Latency</th>
+              <th>Cost / 1K</th>
+            </tr>
+          </thead>
+          <tbody id="evalBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div class="card" style="margin-bottom:0">
+        <h2>Why This Matters for AI PMs</h2>
+        <div class="note">
+          <strong>Cost optimization without evals is just guesswork.</strong> Switching from Flagship to a Budget tier only saves money if the <em>cost per correct answer</em> drops without hurting high-stakes intents (refund policy exceptions, PII redaction, multi-hop escalation).
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h2>How It Connects Your Portfolio Triad</h2>
+        <div class="note" style="border-left-color:var(--green)">
+          <strong>1. TokenomicsLab Org:</strong> Models the savings.<br />
+          <strong>2. EvalGate (this app):</strong> Verifies quality &amp; schema didn’t regress.<br />
+          <strong>3. PauseButton:</strong> Enforces Green/Yellow/Red rollout gates with JSON receipts.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast">Eval receipt JSON copied to clipboard</div>
+
+  <script>
+    // 12 representative enterprise golden-set cases
+    const CASES = [
+      { id: "EG-01", task: "Classify billing vs. tech support intent", complexity: "Low",    flagOk: true,  bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.42, cost: 0.18 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.42, cost: 0.18 } },
+      { id: "EG-02", task: "Summarize 3-turn chat for CRM note",       complexity: "Low",    flagOk: true,  bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.51, cost: 0.22 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.51, cost: 0.22 } },
+      { id: "EG-03", task: "Extract order ID & date to JSON",          complexity: "Low",    flagOk: true,  bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.39, cost: 0.16 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.39, cost: 0.16 } },
+      { id: "EG-04", task: "Detect PII in uploaded customer message",  complexity: "Medium", flagOk: true,  bal: { tier: "Mid-Tier", ok: true,  schema: true,  lat: 0.78, cost: 1.10 }, agg: { tier: "Budget", ok: false, schema: true,  lat: 0.48, cost: 0.24 } },
+      { id: "EG-05", task: "Route refund dispute above $500",          complexity: "High",   flagOk: true,  bal: { tier: "Flagship", ok: true,  schema: true,  lat: 1.65, cost: 4.80 }, agg: { tier: "Budget", ok: false, schema: false, lat: 0.52, cost: 0.25 } },
+      { id: "EG-06", task: "Draft FAQ answer from pinned SOP snippet", complexity: "Low",    flagOk: true,  bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.46, cost: 0.20 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.46, cost: 0.20 } },
+      { id: "EG-07", task: "Flag renewal churn risk from usage drop",  complexity: "Medium", flagOk: true,  bal: { tier: "Mid-Tier", ok: true,  schema: true,  lat: 0.84, cost: 1.25 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.49, cost: 0.23 } },
+      { id: "EG-08", task: "Multi-hop SLA credit policy exception",    complexity: "High",   flagOk: true,  bal: { tier: "Flagship", ok: true,  schema: true,  lat: 1.82, cost: 5.10 }, agg: { tier: "Budget", ok: false, schema: true,  lat: 0.55, cost: 0.26 } },
+      { id: "EG-09", task: "Tag product feedback theme (5 labels)",    complexity: "Low",    flagOk: true,  bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.41, cost: 0.17 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.41, cost: 0.17 } },
+      { id: "EG-10", task: "Cite exact policy clause for escalation",  complexity: "Medium", flagOk: true,  bal: { tier: "Mid-Tier", ok: false, schema: true,  lat: 0.91, cost: 1.32 }, agg: { tier: "Budget", ok: false, schema: false, lat: 0.50, cost: 0.24 } },
+      { id: "EG-11", task: "Translate greeting & keep placeholders",   complexity: "Low",    flagOk: true,  bal: { tier: "Budget",   ok: true,  schema: true,  lat: 0.44, cost: 0.19 }, agg: { tier: "Budget", ok: true,  schema: true,  lat: 0.44, cost: 0.19 } },
+      { id: "EG-12", task: "Verify structured JSON action payload",    complexity: "Medium", flagOk: true,  bal: { tier: "Mid-Tier", ok: true,  schema: true,  lat: 0.76, cost: 1.05 }, agg: { tier: "Budget", ok: true,  schema: false, lat: 0.45, cost: 0.21 } }
+    ];
+
+    const FLAG_AVG_COST = 4.60;
+    const FLAG_AVG_LAT = 1.68;
+
+    let strat = "balanced";
+    let onlyRegressions = false;
+
+    function getCandidate(c) {
+      if (strat === "flagship") return { tier: "Flagship", ok: c.flagOk, schema: true, lat: FLAG_AVG_LAT, cost: FLAG_AVG_COST };
+      if (strat === "balanced") return c.bal;
+      return c.agg;
+    }
+
+    function render() {
+      const minAcc = +document.getElementById("minAcc").value;
+      const maxReg = +document.getElementById("maxReg").value;
+      document.getElementById("minAccLbl").textContent = minAcc + "%";
+      document.getElementById("maxRegLbl").textContent = maxReg + (maxReg === 1 ? " case" : " cases");
+
+      let okCount = 0, schemaCount = 0, regCount = 0, totalCost = 0, totalLat = 0;
+      const rows = [];
+
+      CASES.forEach(c => {
+        const cand = getCandidate(c);
+        const regressed = c.flagOk && !cand.ok;
+        if (cand.ok) okCount++;
+        if (cand.schema) schemaCount++;
+        if (regressed) regCount++;
+        totalCost += cand.cost;
+        totalLat += cand.lat;
+
+        if (onlyRegressions && !regressed && cand.schema) return;
+        const tierBadge = cand.tier === "Flagship" ? "b-flag" : "b-route";
+        rows.push(`
+          <tr>
+            <td><strong>${c.id}</strong></td>
+            <td>${c.task}</td>
+            <td>${c.complexity}</td>
+            <td><span class="badge ${tierBadge}">${cand.tier}</span></td>
+            <td><span class="badge b-pass">PASS</span></td>
+            <td><span class="badge ${cand.ok ? 'b-pass' : 'b-reg'}">${cand.ok ? 'PASS' : 'REGRESSED'}</span></td>
+            <td><span class="badge ${cand.schema ? 'b-pass' : 'b-reg'}">${cand.schema ? 'VALID' : 'INVALID'}</span></td>
+            <td>${cand.lat.toFixed(2)}s</td>
+            <td>$${cand.cost.toFixed(2)}</td>
+          </tr>
+        `);
+      });
+
+      document.getElementById("evalBody").innerHTML = rows.length
+        ? rows.join("")
+        : `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px;">No regressions found under this routing policy.</td></tr>`;
+
+      const accPct = Math.round((okCount / CASES.length) * 100);
+      const schemaPct = Math.round((schemaCount / CASES.length) * 100);
+      const avgCost = totalCost / CASES.length;
+      const avgLat = totalLat / CASES.length;
+      const savedPct = Math.round(((FLAG_AVG_COST - avgCost) / FLAG_AVG_COST) * 100);
+
+      document.getElementById("kpiAcc").textContent = accPct + "%";
+      document.getElementById("kpiAcc").style.color = accPct >= minAcc ? "var(--green)" : "var(--red)";
+      document.getElementById("kpiDelta").textContent = `${regCount} regression${regCount === 1 ? '' : 's'} vs. Flagship`;
+      document.getElementById("kpiSchema").textContent = schemaPct + "%";
+      document.getElementById("kpiCost").textContent = "$" + avgCost.toFixed(2);
+      document.getElementById("kpiSavings").textContent = `${savedPct >= 0 ? savedPct + '% cheaper' : 'Baseline cost'} vs. Flagship`;
+      document.getElementById("kpiLat").textContent = avgLat.toFixed(2) + "s";
+
+      const banner = document.getElementById("gateBanner");
+      const msg = document.getElementById("gateMsg");
+      const verdict = document.getElementById("gateVerdict");
+      banner.className = "banner";
+
+      if (accPct >= minAcc && regCount <= maxReg && schemaPct === 100) {
+        msg.textContent = `GREEN — Candidate meets accuracy (${accPct}% ≥ ${minAcc}%), regression cap (${regCount} ≤ ${maxReg}), and 100% schema adherence.`;
+        verdict.textContent = "AUTO-PASS TO PAUSEBUTTON";
+      } else if (accPct >= minAcc - 8 && regCount <= maxReg + 1) {
+        banner.classList.add("warn");
+        msg.textContent = `YELLOW — Borderline drift detected (${accPct}% accuracy, ${regCount} regressions, ${schemaPct}% valid schema).`;
+        verdict.textContent = "ESCALATE TO HUMAN REVIEW";
+      } else {
+        banner.classList.add("fail");
+        msg.textContent = `RED — Quality gate blocked (${accPct}% accuracy vs. ${minAcc}% target; ${regCount} regressions, ${schemaPct}% valid schema).`;
+        verdict.textContent = "BLOCK ROUTING ROLLOUT";
+      }
+
+      window.__EVAL_RECEIPT__ = {
+        timestamp: new Date().toISOString(),
+        strategy: strat,
+        golden_set_size: CASES.length,
+        accuracy_pct: accPct,
+        regressions: regCount,
+        schema_pass_pct: schemaPct,
+        avg_cost_per_1k_usd: +avgCost.toFixed(2),
+        savings_vs_flagship_pct: savedPct,
+        gate_verdict: verdict.textContent
+      };
+    }
+
+    document.querySelectorAll("#strategyRow .chip").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#strategyRow .chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      strat = btn.dataset.strat;
+      render();
+    }));
+    document.getElementById("minAcc").addEventListener("input", render);
+    document.getElementById("maxReg").addEventListener("input", render);
+    document.getElementById("filterBtn").addEventListener("click", (e) => {
+      onlyRegressions = !onlyRegressions;
+      e.target.textContent = onlyRegressions ? "Filter: Regressions Only" : "Filter: All Cases (12)";
+      render();
+    });
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(JSON.stringify(window.__EVAL_RECEIPT__, null, 2));
+      const t = document.getElementById("toast");
+      t.style.display = "block";
+      setTimeout(() => t.style.display = "none", 2000);
+    });
+    render();
+  </script>
+</body>
+</html>
