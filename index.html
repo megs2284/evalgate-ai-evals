@@ -66,6 +66,20 @@
     .strat-tag { font-size: 11.5px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
     .strat-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 
+    /* Dataset Upload Bar */
+    .upload-bar {
+      margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+      background: var(--bg); border: 1px dashed var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .upload-title { font-size: 13px; font-weight: 700; }
+    .upload-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .upload-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    code {
+      background: rgba(148, 163, 184, 0.14); padding: 1px 5px; border-radius: 4px;
+      font-size: 11px; color: #e2e8f0;
+    }
+
     /* Step 2: Sliders */
     .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     @media (max-width: 720px) { .slider-grid { grid-template-columns: 1fr; } }
@@ -87,7 +101,7 @@
     .verdict-text { font-size: 15px; font-weight: 700; margin-top: 3px; }
     .verdict-action {
       padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-      background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
@@ -139,7 +153,7 @@
     <div class="hero">
       <div class="eyebrow">EvalGate · AI Quality Gate</div>
       <h1>Before you switch to a cheaper model, prove it didn’t break.</h1>
-      <p class="subtitle">Follow the 3 steps below to test a routing strategy against 12 real enterprise tasks and see if it passes your quality gate.</p>
+      <p class="subtitle">Follow the 3 steps below to test a routing strategy—or upload your own CSV/JSON eval export—and see if it passes your quality gate.</p>
     </div>
 
     <!-- STEP 1 -->
@@ -147,26 +161,42 @@
       <div class="step-head">
         <div class="step-num">1</div>
         <div>
-          <h2 class="step-title">Choose a routing strategy to test</h2>
-          <p class="step-desc">We compare your pick against an “All Flagship” baseline that scores 100%.</p>
+          <h2 class="step-title">Choose a routing strategy or upload a dataset</h2>
+          <p class="step-desc">Compare against an “All Flagship” baseline, or load your own eval runs locally in the browser.</p>
         </div>
       </div>
+
       <div class="strat-grid" id="stratGrid">
-        <button class="strat-card" data-strat="flagship">
+        <button class="strat-card" type="button" data-strat="flagship">
           <div class="strat-name">All Flagship</div>
           <div class="strat-tag">Safest · Highest Cost</div>
           <div class="strat-desc">Every task goes to the smartest model. Zero regressions, zero cost savings.</div>
         </button>
-        <button class="strat-card active" data-strat="balanced">
+        <button class="strat-card active" type="button" data-strat="balanced">
           <div class="strat-name">Confidence-Gated</div>
           <div class="strat-tag">Recommended · Balanced</div>
           <div class="strat-desc">Easy tasks → Budget model. Medium → Mid-tier. High-stakes → Flagship.</div>
         </button>
-        <button class="strat-card" data-strat="aggressive">
+        <button class="strat-card" type="button" data-strat="aggressive">
           <div class="strat-name">Aggressive Budget</div>
           <div class="strat-tag">Cheapest · High Risk</div>
           <div class="strat-desc">Sends everything to the cheapest model. Watch where hard tasks break.</div>
         </button>
+      </div>
+
+      <div class="upload-bar">
+        <div>
+          <div class="upload-title" id="datasetStatus">Using built-in golden dataset (12 cases)</div>
+          <div class="upload-sub">Upload a <code>.csv</code> or <code>.json</code> export locally—nothing leaves your device.</div>
+        </div>
+        <div class="upload-actions">
+          <label class="btn" style="cursor:pointer;">
+            Upload CSV / JSON
+            <input type="file" id="datasetInput" accept=".csv,.json" hidden />
+          </label>
+          <button class="btn" type="button" id="downloadSampleBtn">Download Sample CSV</button>
+          <button class="btn" type="button" id="resetDatasetBtn" style="display:none;">Reset to 12 Cases</button>
+        </div>
       </div>
     </div>
 
@@ -205,7 +235,7 @@
         <div class="step-num">3</div>
         <div>
           <h2 class="step-title">Review the go / no-go verdict</h2>
-          <p class="step-desc">Live result from running your 12-case golden dataset against your rules.</p>
+          <p class="step-desc">Live result from running your active dataset against your rules.</p>
         </div>
       </div>
 
@@ -241,14 +271,14 @@
       </div>
 
       <div class="actions-row">
-        <button class="btn" id="toggleDetailsBtn">Inspect all 12 test cases ▾</button>
-        <button class="btn btn-primary" id="exportBtn">Copy Eval Receipt (JSON)</button>
+        <button class="btn" type="button" id="toggleDetailsBtn">Inspect all 12 test cases ▾</button>
+        <button class="btn btn-primary" type="button" id="exportBtn">Copy Eval Receipt (JSON)</button>
       </div>
 
       <div class="details-panel" id="detailsPanel">
         <div class="actions-row" style="margin-bottom:6px">
           <span style="font-size:12.5px;color:var(--muted)" id="tableSummary">Showing all 12 enterprise test cases.</span>
-          <button class="btn" id="filterBtn">Show Regressions Only</button>
+          <button class="btn" type="button" id="filterBtn">Show Regressions Only</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -293,15 +323,83 @@
       { id: "EG-12", task: "Verify structured JSON action payload",    flagOk: true, bal: { tier: "Mid-Tier", ok: true,  schema: true,  lat: 0.76, cost: 1.05 }, agg: { tier: "Budget", ok: true,  schema: false, lat: 0.45, cost: 0.21 } }
     ];
 
+    const SAMPLE_CSV = [
+      "id,task,tier,baseline_ok,candidate_ok,schema_ok,latency_s,cost_per_1k",
+      "CUST-01,Classify billing vs refund intent,Budget,true,true,true,0.41,0.18",
+      "CUST-02,Extract JSON order fields,Budget,true,true,true,0.45,0.19",
+      "CUST-03,Escalate >$500 chargeback with policy cite,Flagship,true,false,true,1.72,4.85"
+    ].join("\n");
+
     const FLAG_COST = 4.60, FLAG_LAT = 1.68;
-    let strat = "balanced", onlyReg = false, detailsOpen = false;
+    let strat = "balanced", onlyReg = false, detailsOpen = false, customCases = null, customName = "";
+
+    function activeCases() {
+      return customCases && customCases.length ? customCases : CASES;
+    }
 
     function candFor(c) {
+      if (c.custom) return c.custom;
       if (strat === "flagship") return { tier: "Flagship", ok: c.flagOk, schema: true, lat: FLAG_LAT, cost: FLAG_COST };
       return strat === "balanced" ? c.bal : c.agg;
     }
 
+    function parseBool(v, fallback = true) {
+      if (typeof v === "boolean") return v;
+      if (v === undefined || v === null || v === "") return fallback;
+      const s = String(v).trim().toLowerCase();
+      if (["true", "1", "yes", "y", "pass", "passed", "valid"].includes(s)) return true;
+      if (["false", "0", "no", "n", "fail", "failed", "regressed", "invalid"].includes(s)) return false;
+      return fallback;
+    }
+
+    function splitCsvRow(line) {
+      const out = [];
+      let cur = "", inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          out.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function normalizeCase(row, idx) {
+      const ok = parseBool(row.candidate_ok ?? row.ok ?? row.pass, true);
+      return {
+        id: row.id || `UP-${String(idx + 1).padStart(2, "0")}`,
+        task: row.task || row.prompt || row.input || `Uploaded case ${idx + 1}`,
+        flagOk: parseBool(row.baseline_ok ?? row.flag_ok, true),
+        custom: {
+          tier: row.tier || row.model || "Routed",
+          ok,
+          schema: parseBool(row.schema_ok ?? row.schema, true),
+          lat: Number(row.latency_s ?? row.latency ?? 0.65) || 0.65,
+          cost: Number(row.cost_per_1k ?? row.cost ?? 0.45) || 0.45
+        }
+      };
+    }
+
+    function parseCsvRows(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return [];
+      const headers = splitCsvRow(lines[0]).map(h => h.toLowerCase());
+      return lines.slice(1).map((line, i) => {
+        const vals = splitCsvRow(line);
+        const row = Object.fromEntries(headers.map((h, idx) => [h, vals[idx] ?? ""]));
+        return normalizeCase(row, i);
+      });
+    }
+
     function render() {
+      const dataset = activeCases();
       const minAcc = +document.getElementById("minAcc").value;
       const maxReg = +document.getElementById("maxReg").value;
       document.getElementById("minAccLbl").textContent = minAcc + "%";
@@ -310,7 +408,7 @@
       let ok = 0, schema = 0, reg = 0, cost = 0, lat = 0;
       const rows = [];
 
-      CASES.forEach(c => {
+      dataset.forEach(c => {
         const d = candFor(c);
         const isReg = c.flagOk && !d.ok;
         if (d.ok) ok++;
@@ -334,21 +432,28 @@
 
       document.getElementById("evalBody").innerHTML = rows.length
         ? rows.join("")
-        : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px">No failures found under this strategy.</td></tr>`;
+        : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px">No failures found under this dataset/filter.</td></tr>`;
 
-      const accPct = Math.round((ok / CASES.length) * 100);
-      const schemaPct = Math.round((schema / CASES.length) * 100);
-      const avgCost = cost / CASES.length;
-      const avgLat = lat / CASES.length;
+      const accPct = Math.round((ok / dataset.length) * 100);
+      const schemaPct = Math.round((schema / dataset.length) * 100);
+      const avgCost = cost / dataset.length;
+      const avgLat = lat / dataset.length;
       const savePct = Math.round(((FLAG_COST - avgCost) / FLAG_COST) * 100);
 
       document.getElementById("kpiAcc").textContent = accPct + "%";
       document.getElementById("kpiAcc").style.color = accPct >= minAcc ? "var(--green)" : "var(--red)";
       document.getElementById("kpiReg").textContent = `${reg} regression${reg === 1 ? "" : "s"}`;
       document.getElementById("kpiCost").textContent = "$" + avgCost.toFixed(2);
-      document.getElementById("kpiSave").textContent = savePct > 0 ? `${savePct}% cheaper` : "Baseline cost";
+      document.getElementById("kpiSave").textContent = customCases ? "Uploaded dataset avg" : (savePct > 0 ? `${savePct}% cheaper` : "Baseline cost");
       document.getElementById("kpiSchema").textContent = schemaPct + "%";
       document.getElementById("kpiLat").textContent = avgLat.toFixed(2) + "s";
+
+      if (!detailsOpen) {
+        document.getElementById("toggleDetailsBtn").textContent = `Inspect all ${dataset.length} test cases ▾`;
+      }
+      document.getElementById("tableSummary").textContent = customCases
+        ? `Showing ${rows.length} of ${dataset.length} cases from ${customName}.`
+        : `Showing ${rows.length} of ${dataset.length} built-in enterprise test cases.`;
 
       const box = document.getElementById("verdictBox");
       const tag = document.getElementById("verdictTag");
@@ -372,7 +477,16 @@
         act.textContent = "Block rollout";
       }
 
-      window.__RECEIPT__ = { strategy: strat, accuracy_pct: accPct, regressions: reg, schema_pass_pct: schemaPct, cost_per_1k: +avgCost.toFixed(2), verdict: tag.textContent };
+      window.__RECEIPT__ = {
+        dataset: customCases ? customName : "builtin-12-cases",
+        case_count: dataset.length,
+        strategy: customCases ? "uploaded-dataset" : strat,
+        accuracy_pct: accPct,
+        regressions: reg,
+        schema_pass_pct: schemaPct,
+        cost_per_1k: +avgCost.toFixed(2),
+        verdict: tag.textContent
+      };
     }
 
     document.querySelectorAll(".strat-card").forEach(btn => btn.addEventListener("click", () => {
@@ -383,22 +497,78 @@
     }));
     document.getElementById("minAcc").addEventListener("input", render);
     document.getElementById("maxReg").addEventListener("input", render);
+
     document.getElementById("toggleDetailsBtn").addEventListener("click", (e) => {
       detailsOpen = !detailsOpen;
       document.getElementById("detailsPanel").classList.toggle("open", detailsOpen);
-      e.target.textContent = detailsOpen ? "Hide 12 test cases ▴" : "Inspect all 12 test cases ▾";
+      const count = activeCases().length;
+      e.target.textContent = detailsOpen ? `Hide ${count} test cases ▴` : `Inspect all ${count} test cases ▾`;
     });
+
     document.getElementById("filterBtn").addEventListener("click", (e) => {
       onlyReg = !onlyReg;
-      e.target.textContent = onlyReg ? "Show All 12 Cases" : "Show Regressions Only";
+      e.target.textContent = onlyReg ? `Show All ${activeCases().length} Cases` : "Show Regressions Only";
       render();
     });
+
+    document.getElementById("datasetInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      let parsed = [];
+      try {
+        if (file.name.toLowerCase().endsWith(".json")) {
+          const json = JSON.parse(text);
+          const arr = Array.isArray(json) ? json : (json.cases || json.data || []);
+          parsed = arr.map((row, i) => normalizeCase(row, i));
+        } else {
+          parsed = parseCsvRows(text);
+        }
+      } catch {
+        alert("Could not parse that file. Check CSV headers or JSON array format.");
+        return;
+      }
+      if (!parsed.length) {
+        alert("No valid rows found in the uploaded dataset.");
+        return;
+      }
+      customCases = parsed;
+      customName = file.name;
+      onlyReg = false;
+      document.getElementById("filterBtn").textContent = "Show Regressions Only";
+      document.getElementById("datasetStatus").textContent = `Loaded ${parsed.length} cases from ${file.name}`;
+      document.getElementById("resetDatasetBtn").style.display = "inline-block";
+      render();
+    });
+
+    document.getElementById("downloadSampleBtn").addEventListener("click", () => {
+      const blob = new Blob([SAMPLE_CSV], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "evalgate-sample-dataset.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("resetDatasetBtn").addEventListener("click", (e) => {
+      customCases = null;
+      customName = "";
+      onlyReg = false;
+      document.getElementById("datasetInput").value = "";
+      document.getElementById("filterBtn").textContent = "Show Regressions Only";
+      document.getElementById("datasetStatus").textContent = "Using built-in golden dataset (12 cases)";
+      e.target.style.display = "none";
+      render();
+    });
+
     document.getElementById("exportBtn").addEventListener("click", () => {
       navigator.clipboard?.writeText(JSON.stringify(window.__RECEIPT__, null, 2));
       const t = document.getElementById("toast");
       t.style.display = "block";
       setTimeout(() => t.style.display = "none", 2000);
     });
+
     render();
   </script>
 </body>
